@@ -20,7 +20,7 @@ pull_policy: never
 
 在删除本地 tag 的干净环境执行 `docker compose up -d` 返回 rc=1：
 `Error response from daemon: No such image: claude-code-terminal:1.0.0`。
-这是打包目录里残留的旧 compose 被 `scripts/make-package.sh` 原样带入导致的；仓库 `packaging/docker-compose.yml` 本身是对的。r3 已从仓库重新构建，compose 为 `image: ghcr.io/642671/claude-terminal:1.0.0`，无 `pull_policy`。
+这是打包目录里残留的旧 compose 被 `scripts/make-package.sh` 原样带入导致的；仓库 `packaging/docker-compose.yml` 本身是对的。r2 在 157 上曾经通过，是因为本机已经预热了 `claude-code-terminal:1.0.0` 镜像，compose 直接复用了本地 tag；删除本地 tag 后即复现上述失败。r3 已从仓库重新构建，compose 为 `image: ghcr.io/642671/claude-terminal:1.0.0`，无 `pull_policy`。
 
 ## 1. 仓库与 CI
 - 仓库（public）：https://github.com/642671/claude-terminal
@@ -87,12 +87,22 @@ TOS 的 INI 解析把 `;` 当注释起始。原 lang 的 `release_note` / `impor
 
 ## 5. 发布与平台
 
-- 旧 `v1.0.0`：SUPERSEDED（lang 分号）
-- `v1.0.0-r2`：SUPERSEDED（compose 指向本地镜像，已提交平台但不可用）
-- `v1.0.0-r3`：最终资产，x86_64 + aarch64 包和 `.sha256`
+- 旧 `v1.0.0`：SUPERSEDED（lang 分号）—— https://github.com/642671/claude-terminal/releases/tag/v1.0.0
+- `v1.0.0-r2`：SUPERSEDED（compose 指向本地镜像，已提交平台但不可用）—— https://github.com/642671/claude-terminal/releases/tag/v1.0.0-r2
+- `v1.0.0-r3`：最终资产，x86_64 + aarch64 包和 `.sha256` —— https://github.com/642671/claude-terminal/releases/tag/v1.0.0-r3
 
 平台侧：已提交的 r2 版本需要撤回后用 r3 重新提交；未获授权前不执行平台操作。
 
 ## 6. aarch64
 - arm64 镜像已发布（digest 见上），应用包 platform=aarch64，静态检查通过
 - 真机运行验证待 ARM 机器空出，另行报告
+
+## 7. 平台记录（2026-11-30）
+
+- r2 撤回（纠错，非上架动作）：
+  - x86_64 app `ab8d4f37-2096-4ecf-87dc-7d6e6ef8fe09` / version `517e5aa0-566e-4896-9374-15192e80d0a3`，撤回前 status=0；`POST .../withdraw` → HTTP 200 `{"message":"withdrawn"}`；回读 status=4
+  - aarch64 app `c142404d-07a3-4ec2-b27b-f5ddf865d91c` / version `559571a3-6140-424e-a7eb-1fe81796695e`，撤回前 status=0；同上 HTTP 200 → status=4
+- r3 提交（只提交，不点上架/通过）：
+  - x86_64 version `99adc1c2-795b-4cad-9125-753262394f22`，task `e2958590-e31c-49ec-979c-a31966536496`；Parse Result 3142 B / 2cfa6de7… / x86_64 / 1.0.0；status=0
+  - aarch64 version `510fa763-d99d-43f6-ae8f-00d147b97eb1`，task `cf6f73ad-5669-4bd2-8d77-5f00574943d8`；Parse Result 3142 B / 9a561908… / aarch64 / 1.0.0；status=0
+- App 记录回读：current_version=1.0.0，versions_status=1，status=2

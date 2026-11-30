@@ -4,7 +4,7 @@ TOS 7 Docker 应用包（x86_64 / aarch64）。
 
 ## 修复
 
-- **打包 compose 修正**：r2 误带 `image: claude-code-terminal:1.0.0` + `pull_policy: never`，干净机安装会报 `No such image`。r3 改为 `ghcr.io/642671/claude-terminal:1.0.0`，由平台匿名拉取公开镜像。
+- **打包 compose 修正**：r2 误带 `image: claude-code-terminal:1.0.0` + `pull_policy: never`，干净机安装会报 `No such image`；此前 157 能通过，是本机预热了同名本地镜像、compose 直接复用，掩盖了缺陷。r3 改为 `ghcr.io/642671/claude-terminal:1.0.0`，由平台匿名拉取公开镜像。
 - **lang 分号截断修正**：23 个语言段、42 行 `;` 改为 `,`，避免 TOS INI 解析把 `release_note` / `important` 截断。
 - **CI 保护**：只有 `v1.0.0` 标签或手动 dispatch 才重建镜像，`-rN` 发包标签不再移动镜像 digest。
 
