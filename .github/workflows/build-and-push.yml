@@ -4,7 +4,10 @@ on:
   workflow_dispatch:
   push:
     tags:
-      - "v*"
+      # The image tag is fixed at 1.0.0. Only the canonical version tag may
+      # rebuild it; package-only tags (v1.0.0-r2/r3) must not move the digest.
+      # Use workflow_dispatch for an intentional image rebuild.
+      - "v1.0.0"
 
 permissions:
   contents: read
