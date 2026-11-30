@@ -1,0 +1,9 @@
+vendor/
+dist/
+data/*
+!data/.keep
+node_modules/
+*.tgz
+*.log
+artifacts/
+artifacts-latest/
